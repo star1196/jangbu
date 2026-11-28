@@ -659,7 +659,7 @@ function viewPreview(L) {
   const its = I.items.slice(0, I.shown);
   const note = (it) => it.gone ? `<span class="pnote warn">지운 원본 · 지운 줄이라 다시 넣지 않아요 <button class="mini" data-act="impGoneUse" data-i="${it.i}">다시 넣기</button></span>` : it.dup ? '<span class="pnote">중복 · 이미 있어요</span>'
     : it.bill ? `<span class="pnote ok">${ic('check', 12)}${esc((payOf(it.bill.cardId) || {}).name)} 대금 · 결제 완료로 바꿔요</span>`
-      : it.same ? `<span class="pnote">직접 입력·영수증으로 넣은 것과 같은 건인가요? <button class="mini ${it.same.yes ? 'on' : ''}" data-act="impSame" data-i="${it.i}" data-v="1">같음</button><button class="mini ${!it.same.yes ? 'on' : ''}" data-act="impSame" data-i="${it.i}" data-v="0">다름</button></span>`
+      : it.same ? `<span class="pnote">이 내역과 같나요? (직접 넣은 것) <button class="mini ${it.same.yes ? 'on' : ''}" data-act="impSame" data-i="${it.i}" data-v="1">같음</button><button class="mini ${!it.same.yes ? 'on' : ''}" data-act="impSame" data-i="${it.i}" data-v="0">다름</button></span>`
         : it.pend ? `<span class="pnote ok">${ic('repeat', 12)}반복 입력 확인 대기와 같은 건 · 새로 만들지 않고 확인으로 바꿔요</span>`
         : it.cancelOf ? `<span class="pnote">취소 · ${dateLabel(it.cancelOf.date)} 결제와 짝</span>`
         : it.disc && T.type !== 'card' ? `<span class="pnote ok">${ic('check', 12)}할인 ${won(it.disc)}원 반영 (원래 ${won(it.amount + it.disc)}원)</span>`

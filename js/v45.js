@@ -224,7 +224,7 @@ function calcCheck(ym) {
   // 통장 잔액: 시작 잔액 + 실제 통장 돈만 (장부에만 · 기록만 · 신용카드 사용 제외, 카드값 결제는 결제일에)
   const hb = feat('banks') ? banksOpen('home') : [];
   const bankExp = hb.reduce((s, b) => s + (b.openBalance || 0) + liveTx().filter((x) => !x.deleted && x.date >= (b.openDate || '0000') ).reduce((a, x) => {
-    if (isMoney(x) && (x.recordOnly || x.internal)) return a;
+    if (isMoney(x) && (typeof v46On === 'function' && v46On() ? (x.internal && !(x.recordOnly && x.bankId)) || (x.recordOnly && !x.bankId) : (x.recordOnly || x.internal))) return a; // v46: 통장으로 오간 기록만은 잔액에 넣음
     if (x.kind === 'in' && x.bankId === b.id) return a + x.amount;
     if (x.kind === 'out' && x.bankId === b.id && !isCredit(x)) return a - x.amount;
     if (x.kind === 'tr') return a + (x.toId === b.id ? x.amount : 0) - (x.fromId === b.id ? x.amount : 0);

@@ -232,7 +232,7 @@ const isCredit = (x) => { const p = payOf(x.payMethodId); return !!p && p.kind =
 // 통장에서 바로 나간 돈인지: 현금·계좌이체·체크카드는 쓴 날 = 나간 날, 신용카드는 결제일에 대금으로
 function leftBank(x) { return !isCredit(x) && !x.internal; } // 장부에만(무출금)은 통장에서 안 나감 (v31)
 // v38: 내 몫 — 받을 돈(대신 냄 · 빌려줌 · 보험 청구)은 내 지출이 아님, 받을 돈으로 받은 입금은 수입이 아님
-const myAmt = (x) => (x.kind === 'in' && x.recvPay ? 0 : x.kind === 'out' ? Math.max(0, x.amount - (x.recvAmt || 0)) : x.amount);
+const myAmt = (x) => (typeof v46On === 'function' && v46On() ? v46MyAmt(x) : x.kind === 'in' && x.recvPay ? 0 : x.kind === 'out' ? Math.max(0, x.amount - (x.recvAmt || 0)) : x.amount); // v46: 새 계산 방식(장부마다 확인 뒤 켬)
 // 계정 나누기(parts): 한 줄 안에 계정 · 사람 · 금액 → 계정별로 [{acc, amt}]
 function accParts(x) {
   const m = myAmt(x); if (!m) return [];
