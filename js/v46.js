@@ -882,6 +882,18 @@ function medNet(from, to, pid) {
   const ins = xs.filter((x) => x.kind === 'in' && !x.recordOnly && recvsOfPay(x).some(isClaim)).reduce((s, x) => { const r = recvsOfPay(x).find(isClaim), o = r && r.txId && Store.get('tx', r.txId); return s + x.amount * (pid ? (o ? share(o) : 0) : 1); }, 0);
   return { med: Math.round(med), ins: Math.round(ins), net: Math.round(med - ins) };
 }
-const medNetHtml = (M, lab) => (M.med || M.ins ? `<section class="card card-pad v46mednet"><b>${esc(lab)} 의료비 · 보험금</b><div class="v46mnr"><span>의료비 (지출)</span><b>−${won(M.med)}원</b></div><div class="v46mnr"><span>보험금 (수입)</span><b>+${won(M.ins)}원</b></div><div class="v46mnr tot"><span>실제 부담 = 의료비 − 보험금</span><b>${won(M.net)}원</b></div></section>` : '');
+const medNetHtml = (M, lab) => (M.med || M.ins ? `<section class="card card-pad v46mednet"><b>${esc(lab)} 의료비 · 보험금</b><div class="v46mnr"><span>의료비 (지출)</span><b>−${won(M.med)}원</b></div><div class="v46mnr"><span>보험금 (수입)</span><b>+${won(M.ins)}원</b></div><div class="v46mnr tot"><span>실제 부담 = 의료비 − 보험금</span><b>${won(M.net)}원</b></div>${typeof medBtn === 'function' ? medBtn() : ''}</section>` : '');
 viewAcct = (function (orig) { return function (L) { const h = orig(L); if (!f10Home() || (S.acctKind || 'out') !== 'out') return h; const R = S.acctRange || [S.acctYM + '-01', S.acctYM + '-31', `${+S.acctYM.slice(5)}월`]; return h + medNetHtml(medNet(R[0], R[1]), R[2] || ''); }; })(viewAcct);
 viewFamily = (function (orig) { return function () { const h = orig(); if (!f10Home()) return h; const F = S.fam || {}; if (!F.pid) return h; const [a, b] = F.y && F.y !== 'all' ? [`${F.y}-01-01`, `${F.y}-12-31`] : ['0000-00-00', '9999-12-31']; const M = medNet(a, b, F.pid); return M.med || M.ins ? h.replace(/<\/div>\s*$/, `${medNetHtml(M, `${famName(F.pid)} · ${F.y && F.y !== 'all' ? F.y + '년' : '누적'}`)}</div>`) : h; }; })(viewFamily);
+
+/* ───────── 의료비 정리 바로 열기: 전체 메뉴 · 계정별 → 의료비(목록) · 의료비 · 보험금 묶음 ───────── */
+try { const sec = H3_MENU.find(([n]) => n === '보기'); if (sec && !sec[1].some((m) => m[1] === 'v46GoMed')) sec[1].splice(2, 0, ['의료비 정리', 'v46GoMed', '', '', '', 'pill', '병원 · 약국 · 의료비 · 누구 · 보험 청구']); } catch (e) { /* 그대로 */ }
+const medBtn = () => `<button class="btn ink v46medgo" data-act="v46GoMed">${ic('pill', 18)}의료비 정리 열기</button>`;
+viewList = (function (orig) {
+  return function (L) {
+    const h = orig(L); if (!f10Home()) return h;
+    const id = (S.listF || {}).accId, a = id && accOf(id);
+    if (!a || !/의료|병원|약국/.test(a.name)) return h;
+    return `<section class="card card-pad v46medbar"><span><b>${esc(a.name)}</b> 기록이에요 · 누구 · 보험 청구를 한 번에 정해요</span>${medBtn()}</section>` + h;
+  };
+})(viewList);

@@ -1691,3 +1691,6 @@ body.v41printing #app > *:not(.dlgwrap):not(.dim) { }
 .v46mednet { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
 .v46mnr { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid #EFEFEC; font-size: calc(14px * var(--fs)); }
 .v46mnr.tot { border-bottom: 0; font-weight: 700; }
+.v46medbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.v46medgo { min-height: 44px; gap: 6px; }
+.v46mednet .v46medgo { align-self: flex-start; margin-top: 6px; }
