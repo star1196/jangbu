@@ -363,8 +363,12 @@ let exitArmed = 0;
 function setupBackButton() {
   history.replaceState({ g: 0 }, '');
   history.pushState({ g: 1 }, '');
+  // v47: 크롬은 사람이 누르지 않고 만든 기록을 뒤로가기에서 건너뛸 수 있어서, 누를 때마다 여유 한 칸을 다시 확인
+  window.addEventListener('click', () => { if (!(typeof v47Leaving !== 'undefined' && v47Leaving) && (!history.state || history.state.g !== 1)) history.pushState({ g: 1 }, ''); }, true);
   window.addEventListener('popstate', () => {
-    if (back()) { history.pushState({ g: 1 }, ''); return; }
+    if (typeof v47Leaving !== 'undefined' && v47Leaving) { history.back(); return; } // [닫기]: 앱 밖으로 나갈 때까지 뒤로
+    if (typeof v47Back === 'function' ? v47Back() : back()) { history.pushState({ g: 1 }, ''); return; }
+    if (typeof v47ExitAsk === 'function' && v47ExitAsk()) { history.pushState({ g: 1 }, ''); return; }
     if (Date.now() - exitArmed < 2000) { history.back(); return; }
     exitArmed = Date.now();
     toast('한 번 더 누르면 앱이 닫혀요');
@@ -723,6 +727,7 @@ const ACT = {
   ...F10_ACT, // v40 단계별 입력 · 색상 테마 · 받을 돈 마무리 (flow10.js)
   ...PW_ACT, // 돈 넣는 방식 · 카드값 결제 연결 (payway.js · v34 · 맨 뒤라야 카드값 결제를 덮음)
   ...V46_ACT, // v46 정산할 돈 방향 · 마무리 · 일정 · 검색 · 알림 · 통장 · 카드 · 설정 · 맞춤 선 · 음력 (v46.js) · 맨 뒤: 앞의 같은 이름 동작을 바꿈
+  ...V47_ACT, // v47 뒤로가기 · 계산 규칙표 (v47.js)
   archToggle: (el) => { S.archOpen = S.archOpen === el.dataset.id ? null : el.dataset.id; S.archShown = 200; render(); },
   archMore: () => { S.archShown = (S.archShown || 200) + 200; render(); },
   accPerfEx: async () => { const a = accOf(S.editAccId), before = { ...a }; await Store.put('accounts', { ...a, perfEx: !a.perfEx }); render(); toast(a.perfEx ? '다시 카드 실적에 넣어요' : `'${a.name}'은(는) 카드 실적에서 빼요`, { items: [{ col: 'accounts', id: a.id, before }] }); },

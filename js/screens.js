@@ -560,6 +560,8 @@ function viewDialog() {
     body = viewHome2Dlg(D); // 잔액 맞추기 · 일정·기념일 (home2.js)
   } else if (/^(myMemo|pairDel)$/.test(D.type)) {
     body = viewLedger2Dlg(D); // 내 메모 · 짝 지우기 (ledger2.js)
+  } else if (/^v47/.test(D.type) && typeof viewV47Dlg === 'function') {
+    body = viewV47Dlg(D); // v47 (v47.js)
   } else if (/^v46/.test(D.type) && typeof viewV46Dlg === 'function') {
     body = viewV46Dlg(D); // v46 (v46.js)
   } else if (/^v45/.test(D.type) && typeof viewV45Dlg === 'function') {
