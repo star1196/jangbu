@@ -138,7 +138,7 @@ function viewResetDlg(D) {
   if (D.type === 'reset' && D.step === 'confirm') {
     const names = RESET_ITEMS.filter((x) => D.sel[x.k]).map((x) => x.name);
     return `<div class="dlg"><h2 class="dlg-title">정말 지울까요?</h2>
-      <div class="warnbox">${ic('circle-alert', 22)}<div><b>${esc(names.join(', '))}</b>을(를) 지워요. 지운 것은 되돌릴 수 없어요.<br>백업 파일(이름 앞에 '지우기전_')을 만들면, 필요할 때 그 파일을 [불러오기]로 되살릴 수 있어요.</div></div>
+      <div class="warnbox">${ic('circle-alert', 22)}<div><b>${esc(names.join(', '))}</b>을(를) 지워요. 지운 것은 되돌릴 수 없어요.<br>지우기 전 모습을 앱 안 「되돌릴 지점」에 저장해요(설정 → 백업 → 되돌릴 지점). 파일도 필요하면 아래에서 골라요.</div></div>
       ${bkCheck(D)}
       <div class="dlg-btns"><button class="btn" data-act="rsBack">다시 고르기</button><button class="btn ink" style="background:var(--out);border-color:var(--out)" data-act="rsRun" ${S.busy ? 'disabled' : ''}>${S.busy ? '지우는 중…' : '백업하고 지우기'}</button></div></div>`;
   }

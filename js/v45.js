@@ -67,7 +67,7 @@ function viewBigDlg() {
   const c = bkCountObj(B.cols);
   return `<div class="dlg" style="max-width:480px"><h2 class="dlg-title">「${esc(B.label)} 전」으로 되돌릴까요?</h2>
     <span style="line-height:1.55">${new Date(B.at).toLocaleString('ko-KR')} ${esc(B.label)}하기 바로 전 모습으로 돌아가요.<br><span class="sub">그때 내역 ${c['내역'] || 0}건 · 정산할 돈 ${c['정산할 돈'] || 0}건</span></span>
-    <div class="v45warn">${ic('circle-alert', 20)}<span>그 뒤에 넣거나 고친 것은 없어져요. 되돌리기 전에 지금 장부를 「되돌리기전_」 파일로 자동 백업해요.</span></div>
+    <div class="v45warn">${ic('circle-alert', 20)}<span>그 뒤에 넣거나 고친 것은 없어져요. 되돌리기 전 지금 모습도 앱 안 「되돌릴 지점」에 남겨요.</span></div>
     <div class="dlg-btns"><button class="btn" data-act="closeDlg">취소</button><button class="btn ink" data-act="v45BigDo" ${S.busy ? 'disabled' : ''}>${S.busy ? '되돌리는 중…' : '되돌리기'}</button></div></div>`;
 }
 // 초기화: 「정산할 돈」(받을 돈 · 줄 돈)도 고를 수 있게 (예전에는 빠져 있어서 연습 기록이 남았어요)
@@ -102,7 +102,7 @@ viewBackupDlg = (function (orig) {
           const head = (h.match(/<div class="conf-note">이 백업은[\s\S]*?<\/div>/) || [''])[0];
           const cur = Store.current().name;
           const body = ch === 'over'
-            ? `<div class="v45warn big">${ic('circle-alert', 24)}<div><b>이 기기 「${esc(cur)}」 장부의 내용을 모두 지우고 백업 내용으로 바꿔요.</b><br>바꾸기 전에 지금 장부를 「덮어쓰기전_」 파일로 자동 백업하고, 바꾼 뒤 [되돌리기 → 덮어쓰기 전으로]로 돌아갈 수 있어요.</div></div>
+            ? `<div class="v45warn big">${ic('circle-alert', 24)}<div><b>이 기기 「${esc(cur)}」 장부의 내용을 모두 지우고 백업 내용으로 바꿔요.</b><br>바꾸기 전 모습을 앱 안 「되돌릴 지점」에 저장하고, 바꾼 뒤 [되돌리기 → 덮어쓰기 전으로]로 돌아갈 수 있어요.</div></div>
               <label class="field"><span class="label">확인: 장부 이름 「${esc(cur)}」을(를) 그대로 적어 주세요</span><input class="input" data-v45="typed" value="${esc(D.typed || '')}" autocomplete="off"></label>
               <div class="err" data-err></div><div class="dlg-btns"><button class="btn" data-act="closeDlg">취소</button><button class="btn warnbtn" data-act="v45Over" ${S.busy ? 'disabled' : ''}>${S.busy ? '바꾸는 중…' : '덮어쓰기'}</button></div>`
             : `<span class="sub small">이 장부는 그대로 두고, 백업 내용으로 새 장부를 하나 더 만들어요.</span>

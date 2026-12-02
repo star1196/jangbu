@@ -697,7 +697,7 @@ function viewCalcMode() {
   const P = v46Plan(), A = v46Numbers(P, false), B = v46Numbers(P, true), st = f10St(), on = !!st.v46calc;
   const row = (n, a, b) => `<div class="v45crow"><span class="n">${esc(n)}</span><span class="c"><span class="sub small">지금</span><b>${won(a)}</b></span><span class="c ${a !== b ? 'bad' : ''}"><span class="sub small">바꾼 뒤</span><b>${won(b)}</b></span></div>`;
   return `<div class="stack" style="max-width:760px">
-    <div class="${on ? 'v43tip' : 'v45warn'}">${ic(on ? 'check' : 'circle-alert', 18)}<span>${on ? '새 계산 방식을 쓰고 있어요.' : '계산 방식을 바꾸면 아래 숫자가 이렇게 바뀌어요. 확인한 뒤 [이대로 바꾸기]를 눌러 주세요. 바꾸기 전에 자동 백업을 하고, [되돌리기]로 돌아갈 수 있어요.'}</span></div>
+    <div class="${on ? 'v43tip' : 'v45warn'}">${ic(on ? 'check' : 'circle-alert', 18)}<span>${on ? '새 계산 방식을 쓰고 있어요.' : '계산 방식을 바꾸면 아래 숫자가 이렇게 바뀌어요. 확인한 뒤 [이대로 바꾸기]를 눌러 주세요. 바꾸기 전 모습을 앱 안 「되돌릴 지점」에 저장하고, [되돌리기]로 돌아갈 수 있어요.'}</span></div>
     <section class="card card-pad v44sec"><b>새 계산 방식</b><span class="sub small">· 대신 냄 · 빌려줌: 나갈 때 통장 잔액이 줄고 지출(정산 전), 돌려받으면 받은 만큼 지출에서 빼요.<br>· 보험(실손): 병원비는 지출 그대로, 받은 보험금은 「보험금」 수입 · 통계에 실제 부담 = 의료비 − 보험금.<br>· 「받으면 총액에서 빼기」 계정: 낼 때 지출, 돌려받으면 낸 돈 · 받은 돈 모두 기록만(수입 아님).<br>· 빌림(남이 대신 내 줌): 통장 그대로 · 갚을 때 지출.<br>· 빌림(통장에 들어옴): 잔액만 늘고 수입 아님, 갚을 때도 지출 아님.<br>· 통장 · 현금으로 실제 오간 돈은 「기록만」이어도 잔액에 들어가요.</span></section>
     ${on ? '' : `<section class="card card-pad v45calc">${row(`${+todayStr().slice(5, 7)}월 지출`, A.m.out, B.m.out)}${row(`${+todayStr().slice(5, 7)}월 수입`, A.m.inc, B.m.inc)}${row(`${todayStr().slice(0, 4)}년 지출`, A.yr.out, B.yr.out)}${A.banks.map(([n, v], i) => row(`${n} 잔액`, v, B.banks[i][1])).join('')}</section>
     ${P.ro.length ? `<section class="card card-pad v44sec"><b>바뀌는 기록 ${P.ro.length}건</b>${P.ro.slice(0, 40).map((id) => { const x = Store.get('tx', id); return `<div class="v44crow"><span>${x.date.slice(2).replace(/-/g, '.')} ${esc(txTitle(x))}</span><b>${won(x.amount)}원</b><span class="sub small">${esc(P.why[id])}</span></div>`; }).join('')}</section>` : ''}
@@ -725,7 +725,8 @@ v46Upgrade = (function (orig) { return async function () { await orig(); if (!St
 h3Todos = (function (orig) { return function (a) { const T = orig(a); try { const st = f10St(); if (f10Home() && !st.v46calc && st.v46calcAsk) T.unshift({ tag: '백업', ic: 'circle-alert', t: '계산 방식 바꾸기 · 확인해 주세요', s: '통장 잔액이 안 맞던 원인 · 바뀌는 숫자를 보고 정해요', r: '보기', act: 'v46GoCalcMode', req: true, ak: 'calcmode' }); } catch (e) { /* 그대로 */ } return T; }; })(h3Todos);
 
 /* ═════════ 의료비 정리: 병원 · 약국 · 의료비만 모아 누구 · 보험 청구 ═════════ */
-const isMedTx = (x) => x.kind === 'out' && !x.deleted && !x.recordOnly && [x.accountId, ...(x.parts || []).map((p) => p.accId)].some((id) => /의료|병원|약국/.test((accOf(id) || {}).name || ''));
+const MED_RE = /의료|병원|약국|약값|치과|한의|안과|피부과|소아과|정형외과|이비인후과|진료|검진/; // v48: 병원 · 약국 · 의료비 계정 모두
+const isMedTx = (x) => x.kind === 'out' && !x.deleted && !x.recordOnly && [x.accountId, ...(x.parts || []).map((p) => p.accId)].some((id) => MED_RE.test((accOf(id) || {}).name || ''));
 function medWho(x) { if (x.parts && x.parts.some((p) => p.pid)) return 'split'; if (x.forWhom && x.forWhom.length > 1) return 'split'; if (x.forWhom && x.forWhom.length === 1) return x.forWhom[0].pid; return ''; }
 function viewMedClean() {
   const M = S.v46med || (S.v46med = { chk: {}, y: todayStr().slice(0, 4) }), fam = familyAll(true).filter((p) => !p.hidden);
@@ -748,8 +749,8 @@ async function medSetClaim(id, on) {
   const x = Store.get('tx', id); if (!x) return [];
   const items = [{ col: 'tx', id, before: { ...x } }], r = x.recvId && Store.get('recv', x.recvId);
   if (on && !(r && !r.deleted)) {
-    const ins = (typeof insurersAll === 'function' && insurersAll()[0]) || null;
-    const n = await Store.put('recv', { date: x.date, who: ins ? ins.name || ins : '보험사', kind: '보험 청구', amount: x.amount, what: x.merchant || '병원비', claimDate: x.date, receipts: [], deleted: false, txId: x.id });
+    // v48: 보험사는 사람이 고를 때만 (목록 첫 값을 자동으로 넣지 않음) · 받음 처리 때 정해도 돼요
+    const n = await Store.put('recv', { date: x.date, who: typeof INS_NONE !== 'undefined' ? INS_NONE : '보험사 미정', kind: '보험 청구', amount: x.amount, what: x.merchant || '병원비', claimDate: x.date, receipts: [], deleted: false, txId: x.id });
     items.push({ col: 'recv', id: n.id, before: null }); await Store.put('tx', { ...x, recvId: n.id, recvAmt: x.amount });
   } else if (!on && r && !recvGot(r)) { items.push({ col: 'recv', id: r.id, before: { ...r } }); await Store.put('recv', { ...r, deleted: true }); const n = { ...x }; delete n.recvId; delete n.recvAmt; await Store.put('tx', n); }
   return items;

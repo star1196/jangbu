@@ -336,6 +336,7 @@ function viewApp(L) {
 /* ───────── 이동 (← 홈 →, 기기 뒤로가기) ───────── */
 function go(to) {
   S.selMode = false; S.picked = {};
+  if (to === '설정' && S.screen !== '설정') S.v48set = ''; // v48 설정 타일: 들어올 때는 타일부터
   if (to === S.screen) { render(); return; }
   S.hist = [...S.hist, S.screen].slice(-30);
   S.fwd = [];
@@ -349,6 +350,7 @@ function back() {
   if (S.f) { if (S.f.step === 'confirm') { S.f.step = 'form'; render(); } else closeForm(false); return true; }
   if (S.mode !== 'app') return false;
   if (S.selMode) { S.selMode = false; S.picked = {}; render(); return true; }
+  if (S.screen === '설정' && S.v48set) { S.v48set = ''; render(); return true; } // v48 설정 묶음 → 타일
   if (S.hist.length) { S.fwd.push(S.screen); S.screen = S.hist.pop(); render(); return true; }
   if (S.screen !== '홈') { S.fwd.push(S.screen); S.screen = '홈'; render(); return true; }
   return false;
@@ -728,6 +730,7 @@ const ACT = {
   ...PW_ACT, // 돈 넣는 방식 · 카드값 결제 연결 (payway.js · v34 · 맨 뒤라야 카드값 결제를 덮음)
   ...V46_ACT, // v46 정산할 돈 방향 · 마무리 · 일정 · 검색 · 알림 · 통장 · 카드 · 설정 · 맞춤 선 · 음력 (v46.js) · 맨 뒤: 앞의 같은 이름 동작을 바꿈
   ...V47_ACT, // v47 뒤로가기 · 계산 규칙표 (v47.js)
+  ...V48_ACT, // v48 1130 요청 (v48.js)
   archToggle: (el) => { S.archOpen = S.archOpen === el.dataset.id ? null : el.dataset.id; S.archShown = 200; render(); },
   archMore: () => { S.archShown = (S.archShown || 200) + 200; render(); },
   accPerfEx: async () => { const a = accOf(S.editAccId), before = { ...a }; await Store.put('accounts', { ...a, perfEx: !a.perfEx }); render(); toast(a.perfEx ? '다시 카드 실적에 넣어요' : `'${a.name}'은(는) 카드 실적에서 빼요`, { items: [{ col: 'accounts', id: a.id, before }] }); },

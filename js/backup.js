@@ -423,7 +423,7 @@ function viewBackupDlg(D) {
     const older = last && f.createdAt < last.at;
     const bName = (D.payload && D.payload.ledger && D.payload.ledger.name) || f.name || '';
     const nameWarn = bName && bName !== Store.current().name ? `<div class="bigwarn">${ic('circle-alert', 28)}<div><b>장부 이름이 달라요</b><br>백업: 「${esc(bName)}」 · 지금 장부: 「${esc(Store.current().name)}」<br><span style="font-weight:400">다른 사람(다른 장부)의 백업이 아닌지 꼭 확인해 주세요.</span></div></div>` : '';
-    const forcedWarn = D.forced ? `<div class="bigwarn">${ic('circle-alert', 28)}<div><b>다른 장부의 백업을 합치려고 해요</b><br><span style="font-weight:400">합치기 전에 지금 장부를 파일로 자동 백업해요. 합친 뒤 [되돌리기]로 돌아갈 수 있어요.</span></div></div>` : '';
+    const forcedWarn = D.forced ? `<div class="bigwarn">${ic('circle-alert', 28)}<div><b>다른 장부의 백업을 합치려고 해요</b><br><span style="font-weight:400">합치기 전 모습을 앱 안 「되돌릴 지점」에 저장해요. 합친 뒤 [합치기 전으로 되돌리기]로 돌아갈 수 있어요.</span></div></div>` : '';
     const by = Object.keys(c.by).filter((k) => c.by[k].add + c.by[k].chg + c.by[k].del).map((k) => { const b = c.by[k]; return `<div class="drow"><span class="sub">${COL_NAMES[k] || k}</span><span>${[b.add && `새로 ${b.add}`, b.chg && `바뀜 ${b.chg}`, b.del && `지움 ${b.del}`].filter(Boolean).join(' · ')}</span></div>`; }).join('');
     const nothing = !(c.add + c.chg + c.del);
     return `<div class="dlg">${nameWarn}${forcedWarn}<h2 class="dlg-title">불러오기 (합치기)</h2>${head}
@@ -432,7 +432,7 @@ function viewBackupDlg(D) {
       ${D.payload && D.payload.cols ? lastRecRow(lastRecInfo(D.payload.cols)) : ''}
       <div class="mcount">${[['새로 들어올 것', c.add], ['바뀔 것', c.chg], ['지워질 것', c.del]].map(([l, n]) => `<div><span class="l">${l}</span><span class="a">${n}건</span></div>`).join('')}</div>
       ${by ? `<div>${by}</div>` : ''}
-      <span class="sub small">${nothing ? '이 기기에 이미 다 들어 있어요. 합쳐도 바뀌는 것이 없어요.' : '같은 내역은 더 나중에 고친 쪽으로 맞춰요. 지워질 것은 휴지통으로 가거나, 다른 기기에서 완전히 지운 것이에요.'} 합치기 전에 지금 장부를 「합치기전_…」 파일로 자동 백업하고, 합친 뒤 [되돌리기]도 할 수 있어요.</span>
+      <span class="sub small">${nothing ? '이 기기에 이미 다 들어 있어요. 합쳐도 바뀌는 것이 없어요.' : '같은 내역은 더 나중에 고친 쪽으로 맞춰요. 지워질 것은 휴지통으로 가거나, 다른 기기에서 완전히 지운 것이에요.'} 합치기 전 모습을 앱 안 「되돌릴 지점」에 저장하고(파일은 고를 때만), 합친 뒤 [합치기 전으로 되돌리기]도 할 수 있어요.</span>
       ${bkCheck(D, '합치기 전에 이 장부 백업 파일 만들기')}
       <div class="dlg-btns">${cancel()}<button class="btn ink" data-act="mergeYes" ${S.busy ? 'disabled' : ''}>${S.busy ? '합치는 중…' : '합치기'}</button></div></div>`;
   }
